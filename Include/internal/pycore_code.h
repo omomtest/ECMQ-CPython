@@ -91,7 +91,7 @@ typedef struct {
 
 typedef struct {
     _Py_BackoffCounter counter;
-    uint16_t external_cache_pointer[4];
+    //uint16_t external_cache_pointer[4];
 } _PyBinaryOpCache;
 
 #define INLINE_CACHE_ENTRIES_BINARY_OP CACHE_ENTRIES(_PyBinaryOpCache)
@@ -111,7 +111,7 @@ typedef struct {
 
 typedef struct {
     _Py_BackoffCounter counter;
-    uint16_t external_cache_pointer[4];
+    //uint16_t external_cache_pointer[4];
 } _PyBinarySubscrCache;
 
 #define INLINE_CACHE_ENTRIES_BINARY_SUBSCR CACHE_ENTRIES(_PyBinarySubscrCache)
@@ -147,7 +147,7 @@ typedef struct {
 typedef struct {
     _Py_BackoffCounter counter;
     uint16_t func_version[2];
-    uint16_t external_cache_pointer[4];
+    //uint16_t external_cache_pointer[4];
 } _PyCallCache;
 
 #define INLINE_CACHE_ENTRIES_CALL CACHE_ENTRIES(_PyCallCache)

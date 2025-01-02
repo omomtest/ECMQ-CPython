@@ -464,11 +464,17 @@ dummy_func(
         }
 
         macro(BINARY_OP_MULTIPLY_INT) =
-            _GUARD_BOTH_INT + unused/1 + unused/4 + _BINARY_OP_MULTIPLY_INT;
+            _GUARD_BOTH_INT + unused/1 
+            //+ unused/4 
+            + _BINARY_OP_MULTIPLY_INT;
         macro(BINARY_OP_ADD_INT) =
-            _GUARD_BOTH_INT + unused/1 + unused/4 + _BINARY_OP_ADD_INT;
+            _GUARD_BOTH_INT + unused/1 
+            //+ unused/4 
+            + _BINARY_OP_ADD_INT;
         macro(BINARY_OP_SUBTRACT_INT) =
-            _GUARD_BOTH_INT + unused/1 + unused/4 + _BINARY_OP_SUBTRACT_INT;
+            _GUARD_BOTH_INT + unused/1 
+            //+ unused/4 
+            + _BINARY_OP_SUBTRACT_INT;
 
         op(_GUARD_BOTH_FLOAT, (left, right -- left, right)) {
             EXIT_IF(!PyFloat_CheckExact(left));
@@ -508,11 +514,17 @@ dummy_func(
         }
 
         macro(BINARY_OP_MULTIPLY_FLOAT) =
-            _GUARD_BOTH_FLOAT + unused/1 + unused/4 + _BINARY_OP_MULTIPLY_FLOAT;
+            _GUARD_BOTH_FLOAT + unused/1 
+            //+ unused/4 
+            + _BINARY_OP_MULTIPLY_FLOAT;
         macro(BINARY_OP_ADD_FLOAT) =
-            _GUARD_BOTH_FLOAT + unused/1 + unused/4 + _BINARY_OP_ADD_FLOAT;
+            _GUARD_BOTH_FLOAT + unused/1 
+            //+ unused/4 
+            + _BINARY_OP_ADD_FLOAT;
         macro(BINARY_OP_SUBTRACT_FLOAT) =
-            _GUARD_BOTH_FLOAT + unused/1 + unused/4 + _BINARY_OP_SUBTRACT_FLOAT;
+            _GUARD_BOTH_FLOAT + unused/1 
+            //+ unused/4 
+            + _BINARY_OP_SUBTRACT_FLOAT;
 
         op(_GUARD_BOTH_UNICODE, (left, right -- left, right)) {
             EXIT_IF(!PyUnicode_CheckExact(left));
@@ -528,7 +540,9 @@ dummy_func(
         }
 
         macro(BINARY_OP_ADD_UNICODE) =
-            _GUARD_BOTH_UNICODE + unused/1 + unused/4 + _BINARY_OP_ADD_UNICODE;
+            _GUARD_BOTH_UNICODE + unused/1 
+            //+ unused/4 
+            + _BINARY_OP_ADD_UNICODE;
 
         // This is a subtle one. It's a super-instruction for
         // BINARY_OP_ADD_UNICODE followed by STORE_FAST
@@ -563,7 +577,9 @@ dummy_func(
         }
 
         macro(BINARY_OP_INPLACE_ADD_UNICODE) =
-            _GUARD_BOTH_UNICODE + unused/1 + unused/4 + _BINARY_OP_INPLACE_ADD_UNICODE;
+            _GUARD_BOTH_UNICODE + unused/1 
+            //+ unused/4 
+            + _BINARY_OP_INPLACE_ADD_UNICODE;
 
         family(BINARY_SUBSCR, INLINE_CACHE_ENTRIES_BINARY_SUBSCR) = {
             BINARY_SUBSCR_DICT,
@@ -593,7 +609,9 @@ dummy_func(
             ERROR_IF(res == NULL, error);
         }
 
-        macro(BINARY_SUBSCR) = _SPECIALIZE_BINARY_SUBSCR + unused/4 +_BINARY_SUBSCR;
+        macro(BINARY_SUBSCR) = _SPECIALIZE_BINARY_SUBSCR 
+        //+ unused/4 
+        +_BINARY_SUBSCR;
 
         inst(BINARY_SLICE, (container, start, stop -- res)) {
             PyObject *slice = _PyBuildSlice_ConsumeRefs(start, stop);
@@ -624,8 +642,8 @@ dummy_func(
             Py_DECREF(container);
             ERROR_IF(err, error);
         }
-
-        inst(BINARY_SUBSCR_LIST_INT, (unused/1, unused/4 , list, sub -- res)) {
+        //unused/4
+        inst(BINARY_SUBSCR_LIST_INT, (unused/1 , list, sub -- res)) {
             DEOPT_IF(!PyLong_CheckExact(sub));
             DEOPT_IF(!PyList_CheckExact(list));
 
@@ -640,8 +658,8 @@ dummy_func(
             _Py_DECREF_SPECIALIZED(sub, (destructor)PyObject_Free);
             Py_DECREF(list);
         }
-
-        inst(BINARY_SUBSCR_STR_INT, (unused/1, unused/4, str, sub -- res)) {
+        //unused/4
+        inst(BINARY_SUBSCR_STR_INT, (unused/1,  str, sub -- res)) {
             DEOPT_IF(!PyLong_CheckExact(sub));
             DEOPT_IF(!PyUnicode_CheckExact(str));
             DEOPT_IF(!_PyLong_IsNonNegativeCompact((PyLongObject *)sub));
@@ -655,8 +673,8 @@ dummy_func(
             _Py_DECREF_SPECIALIZED(sub, (destructor)PyObject_Free);
             Py_DECREF(str);
         }
-
-        inst(BINARY_SUBSCR_TUPLE_INT, (unused/1, unused/4, tuple, sub -- res)) {
+        //unused/4
+        inst(BINARY_SUBSCR_TUPLE_INT, (unused/1,  tuple, sub -- res)) {
             DEOPT_IF(!PyLong_CheckExact(sub));
             DEOPT_IF(!PyTuple_CheckExact(tuple));
 
@@ -671,8 +689,8 @@ dummy_func(
             _Py_DECREF_SPECIALIZED(sub, (destructor)PyObject_Free);
             Py_DECREF(tuple);
         }
-
-        inst(BINARY_SUBSCR_DICT, (unused/1,unused/4, dict, sub -- res)) {
+        //unused/4
+        inst(BINARY_SUBSCR_DICT, (unused/1, dict, sub -- res)) {
             DEOPT_IF(!PyDict_CheckExact(dict));
             STAT_INC(BINARY_SUBSCR, hit);
             int rc = PyDict_GetItemRef(dict, sub, &res);
@@ -682,8 +700,8 @@ dummy_func(
             DECREF_INPUTS();
             ERROR_IF(rc <= 0, error); // not found or error
         }
-
-        inst(BINARY_SUBSCR_GETITEM, (unused/1, unused/4,container, sub -- unused)) {
+        //unused/4
+        inst(BINARY_SUBSCR_GETITEM, (unused/1, container, sub -- unused)) {
             DEOPT_IF(tstate->interp->eval_frame);
             PyTypeObject *tp = Py_TYPE(container);
             DEOPT_IF(!PyType_HasFeature(tp, Py_TPFLAGS_HEAPTYPE));
@@ -3175,7 +3193,9 @@ dummy_func(
             CHECK_EVAL_BREAKER();
         }
 
-        macro(CALL) = _SPECIALIZE_CALL + unused/2 + unused/4 + _CALL + _CHECK_PERIODIC;
+        macro(CALL) = _SPECIALIZE_CALL + unused/2 
+        //+ unused/4 
+        + _CALL + _CHECK_PERIODIC;
 
         op(_PY_FRAME_GENERAL, (callable, self_or_null, args[oparg] -- new_frame: _PyInterpreterFrame*)) {
             // oparg counts all of the args, but *not* self:
@@ -3209,7 +3229,7 @@ dummy_func(
             unused/1 + // Skip over the counter
             _CHECK_PEP_523 +
             _CHECK_FUNCTION_VERSION +
-            unused/4 +
+            //unused/4 +
             _PY_FRAME_GENERAL +
             _SAVE_RETURN_OFFSET +
             _PUSH_FRAME;
@@ -3238,7 +3258,7 @@ dummy_func(
             unused/1 + // Skip over the counter
             _CHECK_PEP_523 +
             _CHECK_METHOD_VERSION +
-            unused/4 +
+            //unused/4 +
             _EXPAND_METHOD +
             _PY_FRAME_GENERAL +
             _SAVE_RETURN_OFFSET +
@@ -3274,7 +3294,7 @@ dummy_func(
         macro(CALL_NON_PY_GENERAL) =
             unused/1 + // Skip over the counter
             unused/2 +
-            unused/4 +
+            //unused/4 +
             _CHECK_IS_NOT_PY_CALLABLE +
             _CALL_NON_PY_GENERAL +
             _CHECK_PERIODIC;
@@ -3345,7 +3365,7 @@ dummy_func(
             _CHECK_CALL_BOUND_METHOD_EXACT_ARGS +
             _INIT_CALL_BOUND_METHOD_EXACT_ARGS +
             _CHECK_FUNCTION_EXACT_ARGS +
-            unused/4 +
+            //unused/4 +
             _CHECK_STACK_SPACE +
             _INIT_CALL_PY_EXACT_ARGS +
             _SAVE_RETURN_OFFSET +
@@ -3355,13 +3375,13 @@ dummy_func(
             unused/1 + // Skip over the counter
             _CHECK_PEP_523 +
             _CHECK_FUNCTION_EXACT_ARGS +
-            unused/4 +
+            //unused/4 +
             _CHECK_STACK_SPACE +
             _INIT_CALL_PY_EXACT_ARGS +
             _SAVE_RETURN_OFFSET +
             _PUSH_FRAME;
-
-        inst(CALL_TYPE_1, (unused/1, unused/2,unused/4, callable, null, arg -- res)) {
+        //unused/4
+        inst(CALL_TYPE_1, (unused/1, unused/2, callable, null, arg -- res)) {
             assert(oparg == 1);
             DEOPT_IF(null != NULL);
             DEOPT_IF(callable != (PyObject *)&PyType_Type);
@@ -3383,7 +3403,7 @@ dummy_func(
         macro(CALL_STR_1) =
             unused/1 +
             unused/2 +
-            unused/4 +
+            //unused/4 +
             _CALL_STR_1 +
             _CHECK_PERIODIC;
 
@@ -3400,11 +3420,11 @@ dummy_func(
         macro(CALL_TUPLE_1) =
             unused/1 +
             unused/2 +
-            unused/4 +
+            //unused/4 +
             _CALL_TUPLE_1 +
             _CHECK_PERIODIC;
-
-        inst(CALL_ALLOC_AND_ENTER_INIT, (unused/1, unused/2, unused/4,callable, null, args[oparg] -- unused)) {
+        //unused/4
+        inst(CALL_ALLOC_AND_ENTER_INIT, (unused/1, unused/2, callable, null, args[oparg] -- unused)) {
             /* This instruction does the following:
              * 1. Creates the object (by calling ``object.__new__``)
              * 2. Pushes a shim frame to the frame stack (to cleanup after ``__init__``)
@@ -3489,7 +3509,7 @@ dummy_func(
         macro(CALL_BUILTIN_CLASS) =
             unused/1 +
             unused/2 +
-            unused/4 +
+            //unused/4 +
             _CALL_BUILTIN_CLASS +
             _CHECK_PERIODIC;
 
@@ -3521,7 +3541,7 @@ dummy_func(
         macro(CALL_BUILTIN_O) =
             unused/1 +
             unused/2 +
-            unused/4 +
+            //unused/4 +
             _CALL_BUILTIN_O +
             _CHECK_PERIODIC;
 
@@ -3554,7 +3574,7 @@ dummy_func(
         macro(CALL_BUILTIN_FAST) =
             unused/1 +
             unused/2 +
-            unused/4 +
+            //unused/4 +
             _CALL_BUILTIN_FAST +
             _CHECK_PERIODIC;
 
@@ -3586,11 +3606,11 @@ dummy_func(
         macro(CALL_BUILTIN_FAST_WITH_KEYWORDS) =
             unused/1 +
             unused/2 +
-            unused/4 +
+            //unused/4 +
             _CALL_BUILTIN_FAST_WITH_KEYWORDS +
             _CHECK_PERIODIC;
-
-        inst(CALL_LEN, (unused/1, unused/2, unused/4, callable, self_or_null, args[oparg] -- res)) {
+        //unused/4
+        inst(CALL_LEN, (unused/1, unused/2, callable, self_or_null, args[oparg] -- res)) {
             /* len(o) */
             int total_args = oparg;
             if (self_or_null != NULL) {
@@ -3614,8 +3634,8 @@ dummy_func(
             Py_DECREF(callable);
             Py_DECREF(arg);
         }
-
-        inst(CALL_ISINSTANCE, (unused/1, unused/2,unused/4, callable, self_or_null, args[oparg] -- res)) {
+        //unused/4
+        inst(CALL_ISINSTANCE, (unused/1, unused/2, callable, self_or_null, args[oparg] -- res)) {
             /* isinstance(o, o2) */
             int total_args = oparg;
             if (self_or_null != NULL) {
@@ -3643,7 +3663,8 @@ dummy_func(
         }
 
         // This is secretly a super-instruction
-        tier1 inst(CALL_LIST_APPEND, (unused/1, unused/2,unused/4, callable, self, arg -- unused)) {
+        //unsued/4
+        tier1 inst(CALL_LIST_APPEND, (unused/1, unused/2, callable, self, arg -- unused)) {
             assert(oparg == 1);
             PyInterpreterState *interp = tstate->interp;
             DEOPT_IF(callable != interp->callable_cache.list_append);
@@ -3693,7 +3714,7 @@ dummy_func(
         macro(CALL_METHOD_DESCRIPTOR_O) =
             unused/1 +
             unused/2 +
-            unused/4 +
+            //unused/4 +
             _CALL_METHOD_DESCRIPTOR_O +
             _CHECK_PERIODIC;
 
@@ -3728,7 +3749,7 @@ dummy_func(
         macro(CALL_METHOD_DESCRIPTOR_FAST_WITH_KEYWORDS) =
             unused/1 +
             unused/2 +
-            unused/4 +
+            //unused/4 +
             _CALL_METHOD_DESCRIPTOR_FAST_WITH_KEYWORDS +
             _CHECK_PERIODIC;
 
@@ -3762,7 +3783,7 @@ dummy_func(
         macro(CALL_METHOD_DESCRIPTOR_NOARGS) =
             unused/1 +
             unused/2 +
-            unused/4 +
+            //unused/4 +
             _CALL_METHOD_DESCRIPTOR_NOARGS +
             _CHECK_PERIODIC;
 
@@ -3796,7 +3817,7 @@ dummy_func(
         macro(CALL_METHOD_DESCRIPTOR_FAST) =
             unused/1 +
             unused/2 +
-            unused/4 +
+            //unused/4 +
             _CALL_METHOD_DESCRIPTOR_FAST +
             _CHECK_PERIODIC;
 
@@ -4090,7 +4111,9 @@ dummy_func(
             ERROR_IF(res == NULL, error);
         }
 
-        macro(BINARY_OP) = _SPECIALIZE_BINARY_OP + unused/4 + _BINARY_OP;
+        macro(BINARY_OP) = _SPECIALIZE_BINARY_OP + 
+        //unused/4 + 
+        _BINARY_OP;
 
         pure inst(SWAP, (bottom, unused[oparg-2], top --
                     top, unused[oparg-2], bottom)) {

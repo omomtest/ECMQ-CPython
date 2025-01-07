@@ -15,6 +15,28 @@ import _llvm
 import _schema
 import _stencils
 import _writer
+import tempfile
+
+def process_assertion(group, entry_symbol, path):
+    try:
+        assert group.symbols[entry_symbol] == (_stencils.HoleValue.CODE, 0), "Assertion failed"
+    except AssertionError as e:
+        # 创建临时文件
+        temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".asm", mode="w")
+        with open(temp_file.name, "w") as f:
+            f.write("Assertion failed.\n")
+            f.write(f"Symbols:\n{group.symbols}\n")
+            f.write(f"Entry symbol: {entry_symbol}\n")
+            f.write(f"Path: {path}\n\n")
+            f.write("Disassembly:\n")
+            f.write("-" * 50 + "\n")
+            for line in group.code.disassembly:
+                f.write(line + "\n")
+            f.write("-" * 50 + "\n")
+        
+        raise AssertionError(
+            f"{e}\n\nDisassembly information saved to: {temp_file.name}\nPath: {path}\n"
+        ) from e
 
 if sys.version_info < (3, 11):
     raise RuntimeError("Building the JIT compiler requires Python 3.11 or newer!")
@@ -91,9 +113,19 @@ class _Target(typing.Generic[_S, _R]):
         # platforms we later assume that any function starting with "_JIT_" uses
         # the GHC calling convention:
         entry_symbol = "_JIT_ENTRY" if "_JIT_ENTRY" in group.symbols else "_ENTRY"
-        assert group.symbols[entry_symbol] == (_stencils.HoleValue.CODE, 176), (
-            f"Assertion failed. Symbols: {group.symbols}, Entry symbol: {entry_symbol}, Path:{path}\n{group.code.disassembly}"
+        process_assertion(group=group,entry_symbol=entry_symbol,path=path)
+        """
+        assert group.symbols[entry_symbol] == (_stencils.HoleValue.CODE, 0), (
+            f"Assertion failed.\n\n"
+            f"Symbols: \n {group.symbols}\n"
+            f"Entry symbol: {entry_symbol}\n"
+            f"Path: {path}\n\n"
+            f"Disassembly:\n{'-' * 50}\n"
+            f"{'\n'.join('  ' + line for line in group.code.disassembly.splitlines())}\n"
+            f"{'-' * 50}\n"
         )
+        """
+
 
         if group.data.body:
             line = f"0: {str(bytes(group.data.body)).removeprefix('b')}"
@@ -187,7 +219,7 @@ class _Target(typing.Generic[_S, _R]):
         generated_cases = PYTHON_EXECUTOR_CASES_C_H.read_text()
         opnames = sorted(re.findall(r"\n {8}case (\w+): \{\n", generated_cases))
         tasks = []
-        with tempfile.TemporaryDirectory() as tempdir:
+        with tempfile.TemporaryDirectory(delete=False) as tempdir:
             work = pathlib.Path(tempdir).resolve()
             async with asyncio.TaskGroup() as group:
                 coro = self._compile("trampoline", TOOLS_JIT / "trampoline.c", work)

@@ -118,7 +118,7 @@ static inline void _PyFrame_StackPush(_PyInterpreterFrame *f, PyObject *value) {
     f->stacktop++;
 }
 
-__attribute__((__used__))
+//__attribute__((__used__))
 static const char* function_name(_PyInterpreterFrame* f) {
     if (!f) {
         return "NULL";
@@ -133,7 +133,7 @@ static const char* function_name(_PyInterpreterFrame* f) {
     }
 }
 
-__attribute__((__used__))
+//__attribute__((__used__))
 static const char* code_name(PyCodeObject* c) {
     if (!c) {
         return "NULL";
@@ -146,7 +146,7 @@ static const char* code_name(PyCodeObject* c) {
     }
 }
 
-__attribute__((__used__))
+//__attribute__((__used__))
 static int in_function(_PyInterpreterFrame* f, char* name) {
     int result = strcmp(function_name(f), name) == 0;
     return result;

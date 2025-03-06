@@ -170,3 +170,4 @@ Python/frozen_modules/MANIFEST
 !/Python/
 /pythonjit
 perf*
+localinstall/

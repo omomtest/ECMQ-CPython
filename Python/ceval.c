@@ -797,45 +797,45 @@ resume_frame:
 #endif
         {
             TARGET(BINARY_OP_EXTERNAL) {
-                    // _PyBinaryOpCache* cache = (_PyBinaryOpCache*)next_instr;
-                    // void* external_cache_pointer = POINTER_FROM_ARRAY(cache->external_cache_pointer);
-                    // int result = external_handlers[oparg](external_cache_pointer, &stack_pointer);
-                    // if (result == 2) {
-                    //     unsigned long offset = next_instr - 1 - _PyCode_CODE(_PyFrame_GetCode(frame));
-                    //     next_instr = _PyExternal_Deoptimize(next_instr - 1, frame);
-                    //     oparg = next_instr->op.arg;
-                    //     DISPATCH_SAME_OPARG();
-                    // }
-                    // next_instr += INLINE_CACHE_ENTRIES_BINARY_OP;
-                    // DISPATCH();
+                    _PyBinaryOpCache* cache = (_PyBinaryOpCache*)next_instr;
+                    void* external_cache_pointer = POINTER_FROM_ARRAY(cache->external_cache_pointer);
+                    int result = external_handlers[oparg](external_cache_pointer, &stack_pointer);
+                    if (result == 2) {
+                        unsigned long offset = next_instr - 1 - _PyCode_CODE(_PyFrame_GetCode(frame));
+                        next_instr = _PyExternal_Deoptimize(next_instr - 1, frame);
+                        oparg = next_instr->op.arg;
+                        DISPATCH_SAME_OPARG();
+                    }
+                    next_instr += INLINE_CACHE_ENTRIES_BINARY_OP;
+                    DISPATCH();
             }
 
             TARGET(CALL_EXTERNAL) {
-                // _PyCallCache *cache = (_PyCallCache *)next_instr;
-                // void *external_cache_pointer = POINTER_FROM_ARRAY(cache->external_cache_pointer);
-                // int result = external_handlers[oparg](external_cache_pointer, &stack_pointer);
-                // if (result == 2) {
-                //     unsigned long offset = next_instr - 1 - _PyCode_CODE(_PyFrame_GetCode(frame));
-                //     next_instr = _PyExternal_Deoptimize(next_instr - 1, frame);
-                //     oparg = next_instr->op.arg;
-                //     DISPATCH_SAME_OPARG();
-                // }
-                // next_instr += INLINE_CACHE_ENTRIES_CALL;
-                // DISPATCH();
+                _PyCallCache *cache = (_PyCallCache *)next_instr;
+                void *external_cache_pointer = POINTER_FROM_ARRAY(cache->external_cache_pointer);
+                int result = external_handlers[oparg](external_cache_pointer, &stack_pointer);
+                if (result == 2) {
+                    unsigned long offset = next_instr - 1 - _PyCode_CODE(_PyFrame_GetCode(frame));
+                    next_instr = _PyExternal_Deoptimize(next_instr - 1, frame);
+                    oparg = next_instr->op.arg;
+                    DISPATCH_SAME_OPARG();
+                }
+                next_instr += INLINE_CACHE_ENTRIES_CALL;
+                DISPATCH();
             }
 
             TARGET(BINARY_SUBSCR_EXTERNAL) {
-                // _PyBinarySubscrCache *cache = (_PyBinarySubscrCache *)next_instr;
-                // void *external_cache_pointer = POINTER_FROM_ARRAY(cache->external_cache_pointer);
-                // int result = external_handlers[oparg](external_cache_pointer, &stack_pointer);
-                // if (result == 2) {
-                //     unsigned long offset = next_instr - 1 - _PyCode_CODE(_PyFrame_GetCode(frame));
-                //     next_instr = _PyExternal_Deoptimize(next_instr - 1, frame);
-                //     oparg = next_instr->op.arg;
-                //     DISPATCH_SAME_OPARG();
-                // }
-                // next_instr += INLINE_CACHE_ENTRIES_BINARY_SUBSCR;
-                // DISPATCH();
+                _PyBinarySubscrCache *cache = (_PyBinarySubscrCache *)next_instr;
+                void *external_cache_pointer = POINTER_FROM_ARRAY(cache->external_cache_pointer);
+                int result = external_handlers[oparg](external_cache_pointer, &stack_pointer);
+                if (result == 2) {
+                    unsigned long offset = next_instr - 1 - _PyCode_CODE(_PyFrame_GetCode(frame));
+                    next_instr = _PyExternal_Deoptimize(next_instr - 1, frame);
+                    oparg = next_instr->op.arg;
+                    DISPATCH_SAME_OPARG();
+                }
+                next_instr += INLINE_CACHE_ENTRIES_BINARY_SUBSCR;
+                DISPATCH();
             }
 
 

@@ -2870,21 +2870,21 @@ static int PyExternal_SpecializeInstruction(_Py_CODEUNIT *instr, int slot, PyExt
         {
             instr->op.code = BINARY_OP_EXTERNAL;
             _PyBinaryOpCache *cache = (_PyBinaryOpCache *)(instr + 1);
-            //memcpy(cache->external_cache_pointer, &external_cache_pointer, sizeof(void*));
+            memcpy(cache->external_cache_pointer, &external_cache_pointer, sizeof(void*));
             break;
         }
     case CALL:
         {
             instr->op.code = CALL_EXTERNAL;
             _PyCallCache *cache = (_PyCallCache *)(instr + 1);
-            //memcpy(cache->external_cache_pointer, &external_cache_pointer, sizeof(void*));
+            memcpy(cache->external_cache_pointer, &external_cache_pointer, sizeof(void*));
             break;
         }
     case BINARY_SUBSCR:
         {
             instr->op.code = BINARY_SUBSCR_EXTERNAL;
             _PyBinarySubscrCache *cache = (_PyBinarySubscrCache *)(instr + 1);
-            //memcpy(cache->external_cache_pointer, &external_cache_pointer, sizeof(void*));
+            memcpy(cache->external_cache_pointer, &external_cache_pointer, sizeof(void*));
             break;
         }
     default:
@@ -2976,17 +2976,17 @@ _PyExternal_FunctionEnd(_PyInterpreterFrame* frame) {
                 switch (current->position->op.code) {
                 case BINARY_OP_EXTERNAL:
                     {
-                        external_cache_pointer = NULL;//EXTRACT_POINTER_FROM_CACHE(_PyBinaryOpCache);
+                        external_cache_pointer = EXTRACT_POINTER_FROM_CACHE(_PyBinaryOpCache);
                         break;
                     }
                 case CALL_EXTERNAL:
                     {
-                        external_cache_pointer = NULL;//EXTRACT_POINTER_FROM_CACHE(_PyCallCache);
+                        external_cache_pointer = EXTRACT_POINTER_FROM_CACHE(_PyCallCache);
                         break;
                     }
                 case BINARY_SUBSCR_EXTERNAL:
                     {
-                        external_cache_pointer = NULL;//EXTRACT_POINTER_FROM_CACHE(_PyBinarySubscrCache);
+                        external_cache_pointer = EXTRACT_POINTER_FROM_CACHE(_PyBinarySubscrCache);
                         break;
                     }
                 case JUMP_FORWARD:

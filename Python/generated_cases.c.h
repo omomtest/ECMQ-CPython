@@ -100,10 +100,10 @@
 
         TARGET(BINARY_OP) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_OP);
             PREDICTED(BINARY_OP);
-            _Py_CODEUNIT *this_instr = next_instr - 2;
+            _Py_CODEUNIT *this_instr = next_instr - 6;
             (void)this_instr;
             PyObject *rhs;
             PyObject *lhs;
@@ -128,6 +128,7 @@
                 assert(NB_ADD <= oparg);
                 assert(oparg <= NB_INPLACE_XOR);
             }
+            /* Skip 4 cache entries */
             // _BINARY_OP
             {
                 assert(_PyEval_BinaryOps[oparg]);
@@ -143,9 +144,9 @@
 
         TARGET(BINARY_OP_ADD_FLOAT) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_OP_ADD_FLOAT);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 5, "incorrect cache size");
             PyObject *right;
             PyObject *left;
             PyObject *res;
@@ -157,6 +158,7 @@
                 DEOPT_IF(!PyFloat_CheckExact(right), BINARY_OP);
             }
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             // _BINARY_OP_ADD_FLOAT
             {
                 STAT_INC(BINARY_OP, hit);
@@ -172,9 +174,9 @@
 
         TARGET(BINARY_OP_ADD_INT) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_OP_ADD_INT);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 5, "incorrect cache size");
             PyObject *right;
             PyObject *left;
             PyObject *res;
@@ -186,6 +188,7 @@
                 DEOPT_IF(!PyLong_CheckExact(right), BINARY_OP);
             }
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             // _BINARY_OP_ADD_INT
             {
                 STAT_INC(BINARY_OP, hit);
@@ -201,9 +204,9 @@
 
         TARGET(BINARY_OP_ADD_UNICODE) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_OP_ADD_UNICODE);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 5, "incorrect cache size");
             PyObject *right;
             PyObject *left;
             PyObject *res;
@@ -215,6 +218,7 @@
                 DEOPT_IF(!PyUnicode_CheckExact(right), BINARY_OP);
             }
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             // _BINARY_OP_ADD_UNICODE
             {
                 STAT_INC(BINARY_OP, hit);
@@ -230,9 +234,9 @@
 
         TARGET(BINARY_OP_INPLACE_ADD_UNICODE) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_OP_INPLACE_ADD_UNICODE);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 5, "incorrect cache size");
             PyObject *right;
             PyObject *left;
             // _GUARD_BOTH_UNICODE
@@ -243,6 +247,7 @@
                 DEOPT_IF(!PyUnicode_CheckExact(right), BINARY_OP);
             }
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             // _BINARY_OP_INPLACE_ADD_UNICODE
             {
                 assert(next_instr->op.code == STORE_FAST);
@@ -275,9 +280,9 @@
 
         TARGET(BINARY_OP_MULTIPLY_FLOAT) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_OP_MULTIPLY_FLOAT);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 5, "incorrect cache size");
             PyObject *right;
             PyObject *left;
             PyObject *res;
@@ -289,6 +294,7 @@
                 DEOPT_IF(!PyFloat_CheckExact(right), BINARY_OP);
             }
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             // _BINARY_OP_MULTIPLY_FLOAT
             {
                 STAT_INC(BINARY_OP, hit);
@@ -304,9 +310,9 @@
 
         TARGET(BINARY_OP_MULTIPLY_INT) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_OP_MULTIPLY_INT);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 5, "incorrect cache size");
             PyObject *right;
             PyObject *left;
             PyObject *res;
@@ -318,6 +324,7 @@
                 DEOPT_IF(!PyLong_CheckExact(right), BINARY_OP);
             }
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             // _BINARY_OP_MULTIPLY_INT
             {
                 STAT_INC(BINARY_OP, hit);
@@ -333,9 +340,9 @@
 
         TARGET(BINARY_OP_SUBTRACT_FLOAT) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_OP_SUBTRACT_FLOAT);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 5, "incorrect cache size");
             PyObject *right;
             PyObject *left;
             PyObject *res;
@@ -347,6 +354,7 @@
                 DEOPT_IF(!PyFloat_CheckExact(right), BINARY_OP);
             }
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             // _BINARY_OP_SUBTRACT_FLOAT
             {
                 STAT_INC(BINARY_OP, hit);
@@ -362,9 +370,9 @@
 
         TARGET(BINARY_OP_SUBTRACT_INT) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_OP_SUBTRACT_INT);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_OP == 5, "incorrect cache size");
             PyObject *right;
             PyObject *left;
             PyObject *res;
@@ -376,6 +384,7 @@
                 DEOPT_IF(!PyLong_CheckExact(right), BINARY_OP);
             }
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             // _BINARY_OP_SUBTRACT_INT
             {
                 STAT_INC(BINARY_OP, hit);
@@ -419,10 +428,10 @@
 
         TARGET(BINARY_SUBSCR) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_SUBSCR);
             PREDICTED(BINARY_SUBSCR);
-            _Py_CODEUNIT *this_instr = next_instr - 2;
+            _Py_CODEUNIT *this_instr = next_instr - 6;
             (void)this_instr;
             PyObject *sub;
             PyObject *container;
@@ -445,6 +454,7 @@
                 ADVANCE_ADAPTIVE_COUNTER(this_instr[1].counter);
                 #endif  /* ENABLE_SPECIALIZATION */
             }
+            /* Skip 4 cache entries */
             // _BINARY_SUBSCR
             {
                 res = PyObject_GetItem(container, sub);
@@ -459,13 +469,14 @@
 
         TARGET(BINARY_SUBSCR_DICT) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_SUBSCR_DICT);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_SUBSCR == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_SUBSCR == 5, "incorrect cache size");
             PyObject *sub;
             PyObject *dict;
             PyObject *res;
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             sub = stack_pointer[-1];
             dict = stack_pointer[-2];
             DEOPT_IF(!PyDict_CheckExact(dict), BINARY_SUBSCR);
@@ -485,12 +496,13 @@
 
         TARGET(BINARY_SUBSCR_GETITEM) {
             _Py_CODEUNIT *this_instr = frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_SUBSCR_GETITEM);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_SUBSCR == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_SUBSCR == 5, "incorrect cache size");
             PyObject *sub;
             PyObject *container;
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             sub = stack_pointer[-1];
             container = stack_pointer[-2];
             DEOPT_IF(tstate->interp->eval_frame, BINARY_SUBSCR);
@@ -518,13 +530,14 @@
 
         TARGET(BINARY_SUBSCR_LIST_INT) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_SUBSCR_LIST_INT);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_SUBSCR == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_SUBSCR == 5, "incorrect cache size");
             PyObject *sub;
             PyObject *list;
             PyObject *res;
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             sub = stack_pointer[-1];
             list = stack_pointer[-2];
             DEOPT_IF(!PyLong_CheckExact(sub), BINARY_SUBSCR);
@@ -546,13 +559,14 @@
 
         TARGET(BINARY_SUBSCR_STR_INT) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_SUBSCR_STR_INT);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_SUBSCR == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_SUBSCR == 5, "incorrect cache size");
             PyObject *sub;
             PyObject *str;
             PyObject *res;
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             sub = stack_pointer[-1];
             str = stack_pointer[-2];
             DEOPT_IF(!PyLong_CheckExact(sub), BINARY_SUBSCR);
@@ -574,13 +588,14 @@
 
         TARGET(BINARY_SUBSCR_TUPLE_INT) {
             frame->instr_ptr = next_instr;
-            next_instr += 2;
+            next_instr += 6;
             INSTRUCTION_STATS(BINARY_SUBSCR_TUPLE_INT);
-            static_assert(INLINE_CACHE_ENTRIES_BINARY_SUBSCR == 1, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_BINARY_SUBSCR == 5, "incorrect cache size");
             PyObject *sub;
             PyObject *tuple;
             PyObject *res;
             /* Skip 1 cache entry */
+            /* Skip 4 cache entries */
             sub = stack_pointer[-1];
             tuple = stack_pointer[-2];
             DEOPT_IF(!PyLong_CheckExact(sub), BINARY_SUBSCR);
@@ -747,10 +762,10 @@
 
         TARGET(CALL) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL);
             PREDICTED(CALL);
-            _Py_CODEUNIT *this_instr = next_instr - 4;
+            _Py_CODEUNIT *this_instr = next_instr - 8;
             (void)this_instr;
             PyObject **args;
             PyObject *self_or_null;
@@ -776,6 +791,7 @@
                 #endif  /* ENABLE_SPECIALIZATION */
             }
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             // _CALL
             {
                 // oparg counts all of the args, but *not* self:
@@ -855,14 +871,15 @@
 
         TARGET(CALL_ALLOC_AND_ENTER_INIT) {
             _Py_CODEUNIT *this_instr = frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_ALLOC_AND_ENTER_INIT);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject **args;
             PyObject *null;
             PyObject *callable;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             args = &stack_pointer[-oparg];
             null = stack_pointer[-1 - oparg];
             callable = stack_pointer[-2 - oparg];
@@ -920,9 +937,9 @@
 
         TARGET(CALL_BOUND_METHOD_EXACT_ARGS) {
             _Py_CODEUNIT *this_instr = frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_BOUND_METHOD_EXACT_ARGS);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject *null;
             PyObject *callable;
             PyObject *func;
@@ -962,6 +979,7 @@
                 PyCodeObject *code = (PyCodeObject *)func->func_code;
                 DEOPT_IF(code->co_argcount != oparg + (self_or_null != NULL), CALL);
             }
+            /* Skip 4 cache entries */
             // _CHECK_STACK_SPACE
             {
                 PyFunctionObject *func = (PyFunctionObject *)callable;
@@ -1012,9 +1030,9 @@
 
         TARGET(CALL_BOUND_METHOD_GENERAL) {
             _Py_CODEUNIT *this_instr = frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_BOUND_METHOD_GENERAL);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject *null;
             PyObject *callable;
             PyObject *method;
@@ -1038,6 +1056,7 @@
                 DEOPT_IF(((PyFunctionObject *)func)->func_version != func_version, CALL);
                 DEOPT_IF(null != NULL, CALL);
             }
+            /* Skip 4 cache entries */
             // _EXPAND_METHOD
             {
                 assert(null == NULL);
@@ -1103,15 +1122,16 @@
 
         TARGET(CALL_BUILTIN_CLASS) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_BUILTIN_CLASS);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject **args;
             PyObject *self_or_null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             // _CALL_BUILTIN_CLASS
             args = &stack_pointer[-oparg];
             self_or_null = stack_pointer[-1 - oparg];
@@ -1145,15 +1165,16 @@
 
         TARGET(CALL_BUILTIN_FAST) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_BUILTIN_FAST);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject **args;
             PyObject *self_or_null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             // _CALL_BUILTIN_FAST
             args = &stack_pointer[-oparg];
             self_or_null = stack_pointer[-1 - oparg];
@@ -1193,15 +1214,16 @@
 
         TARGET(CALL_BUILTIN_FAST_WITH_KEYWORDS) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_BUILTIN_FAST_WITH_KEYWORDS);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject **args;
             PyObject *self_or_null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             // _CALL_BUILTIN_FAST_WITH_KEYWORDS
             args = &stack_pointer[-oparg];
             self_or_null = stack_pointer[-1 - oparg];
@@ -1240,15 +1262,16 @@
 
         TARGET(CALL_BUILTIN_O) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_BUILTIN_O);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject **args;
             PyObject *self_or_null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             // _CALL_BUILTIN_O
             args = &stack_pointer[-oparg];
             self_or_null = stack_pointer[-1 - oparg];
@@ -1407,15 +1430,16 @@
 
         TARGET(CALL_ISINSTANCE) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_ISINSTANCE);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject **args;
             PyObject *self_or_null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             args = &stack_pointer[-oparg];
             self_or_null = stack_pointer[-1 - oparg];
             callable = stack_pointer[-2 - oparg];
@@ -1541,15 +1565,16 @@
 
         TARGET(CALL_LEN) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_LEN);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject **args;
             PyObject *self_or_null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             args = &stack_pointer[-oparg];
             self_or_null = stack_pointer[-1 - oparg];
             callable = stack_pointer[-2 - oparg];
@@ -1582,14 +1607,15 @@
 
         TARGET(CALL_LIST_APPEND) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_LIST_APPEND);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject *arg;
             PyObject *self;
             PyObject *callable;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             arg = stack_pointer[-1];
             self = stack_pointer[-2];
             callable = stack_pointer[-3];
@@ -1613,15 +1639,16 @@
 
         TARGET(CALL_METHOD_DESCRIPTOR_FAST) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_METHOD_DESCRIPTOR_FAST);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject **args;
             PyObject *self_or_null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             // _CALL_METHOD_DESCRIPTOR_FAST
             args = &stack_pointer[-oparg];
             self_or_null = stack_pointer[-1 - oparg];
@@ -1663,15 +1690,16 @@
 
         TARGET(CALL_METHOD_DESCRIPTOR_FAST_WITH_KEYWORDS) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_METHOD_DESCRIPTOR_FAST_WITH_KEYWORDS);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject **args;
             PyObject *self_or_null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             // _CALL_METHOD_DESCRIPTOR_FAST_WITH_KEYWORDS
             args = &stack_pointer[-oparg];
             self_or_null = stack_pointer[-1 - oparg];
@@ -1713,15 +1741,16 @@
 
         TARGET(CALL_METHOD_DESCRIPTOR_NOARGS) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_METHOD_DESCRIPTOR_NOARGS);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject **args;
             PyObject *self_or_null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             // _CALL_METHOD_DESCRIPTOR_NOARGS
             args = &stack_pointer[-oparg];
             self_or_null = stack_pointer[-1 - oparg];
@@ -1763,15 +1792,16 @@
 
         TARGET(CALL_METHOD_DESCRIPTOR_O) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_METHOD_DESCRIPTOR_O);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject **args;
             PyObject *self_or_null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             // _CALL_METHOD_DESCRIPTOR_O
             args = &stack_pointer[-oparg];
             self_or_null = stack_pointer[-1 - oparg];
@@ -1814,15 +1844,16 @@
 
         TARGET(CALL_NON_PY_GENERAL) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_NON_PY_GENERAL);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject *callable;
             PyObject **args;
             PyObject *self_or_null;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             // _CHECK_IS_NOT_PY_CALLABLE
             callable = stack_pointer[-2 - oparg];
             {
@@ -1864,9 +1895,9 @@
 
         TARGET(CALL_PY_EXACT_ARGS) {
             _Py_CODEUNIT *this_instr = frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_PY_EXACT_ARGS);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject *self_or_null;
             PyObject *callable;
             PyObject **args;
@@ -1887,6 +1918,7 @@
                 PyCodeObject *code = (PyCodeObject *)func->func_code;
                 DEOPT_IF(code->co_argcount != oparg + (self_or_null != NULL), CALL);
             }
+            /* Skip 4 cache entries */
             // _CHECK_STACK_SPACE
             {
                 PyFunctionObject *func = (PyFunctionObject *)callable;
@@ -1937,9 +1969,9 @@
 
         TARGET(CALL_PY_GENERAL) {
             _Py_CODEUNIT *this_instr = frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_PY_GENERAL);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject *callable;
             PyObject **args;
             PyObject *self_or_null;
@@ -1957,6 +1989,7 @@
                 PyFunctionObject *func = (PyFunctionObject *)callable;
                 DEOPT_IF(func->func_version != func_version, CALL);
             }
+            /* Skip 4 cache entries */
             // _PY_FRAME_GENERAL
             args = &stack_pointer[-oparg];
             self_or_null = stack_pointer[-1 - oparg];
@@ -2009,15 +2042,16 @@
 
         TARGET(CALL_STR_1) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_STR_1);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject *arg;
             PyObject *null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             // _CALL_STR_1
             arg = stack_pointer[-1];
             null = stack_pointer[-2];
@@ -2042,15 +2076,16 @@
 
         TARGET(CALL_TUPLE_1) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_TUPLE_1);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject *arg;
             PyObject *null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             // _CALL_TUPLE_1
             arg = stack_pointer[-1];
             null = stack_pointer[-2];
@@ -2075,15 +2110,16 @@
 
         TARGET(CALL_TYPE_1) {
             frame->instr_ptr = next_instr;
-            next_instr += 4;
+            next_instr += 8;
             INSTRUCTION_STATS(CALL_TYPE_1);
-            static_assert(INLINE_CACHE_ENTRIES_CALL == 3, "incorrect cache size");
+            static_assert(INLINE_CACHE_ENTRIES_CALL == 7, "incorrect cache size");
             PyObject *arg;
             PyObject *null;
             PyObject *callable;
             PyObject *res;
             /* Skip 1 cache entry */
             /* Skip 2 cache entries */
+            /* Skip 4 cache entries */
             arg = stack_pointer[-1];
             null = stack_pointer[-2];
             callable = stack_pointer[-3];

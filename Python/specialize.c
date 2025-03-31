@@ -2942,10 +2942,10 @@ _PyExternal_TrySpecialize(_Py_CODEUNIT *instr, PyObject ***stack_pointer, _PyCac
     }
 
     if (external_specializer && external_specializer->TrySpecialization) {
-        int should_rewrite = getenv("CMLQ_REWRITE") != NULL;
-        if (!should_rewrite) {
-            return 0;
-        }
+        // int should_rewrite = getenv("CMLQ_REWRITE") != NULL;
+        // if (!should_rewrite) {
+        //     return 0;
+        // }
 
         int result = external_specializer->TrySpecialization(instr, stack_pointer);
 
@@ -2962,10 +2962,10 @@ _PyExternal_TrySpecialize(_Py_CODEUNIT *instr, PyObject ***stack_pointer, _PyCac
 void
 _PyExternal_FunctionEnd(_PyInterpreterFrame* frame) {
     if (external_specializer) {
-        int should_rewrite = getenv("CMLQ_REWRITE") != NULL;
-        if (!should_rewrite) {
-            return;
-        }
+        // int should_rewrite = getenv("CMLQ_REWRITE") != NULL;
+        // if (!should_rewrite) {
+        //     return;
+        // }
 
         if (_PyFrame_GetCode(frame)->co_deopt_info_head && external_specializer && external_specializer->FunctionEnd) {
             PyExternalDeoptInfo* current = _PyFrame_GetCode(frame)->co_deopt_info_head;

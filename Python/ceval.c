@@ -797,21 +797,34 @@ resume_frame:
 #endif
         {
             TARGET(BINARY_OP_EXTERNAL) {
-                    _PyBinaryOpCache* cache = (_PyBinaryOpCache*)next_instr;
+                    _PyBinaryOpCache* cache = (_PyBinaryOpCache*)(next_instr + 1);
+                    // fprintf(stderr,"Get the cache pointer: ");
+                    // for (int i = 0; i < 4; i++) {
+                    //     fprintf(stderr, "0x%04x ", cache->external_cache_pointer[i]);
+                    // }
+                    // fprintf(stderr, "\n");
                     void* external_cache_pointer = POINTER_FROM_ARRAY(cache->external_cache_pointer);
+                    //fprintf(stderr,"Get the Pointer after POINTER_FROM_ARRAY:%p\n",external_cache_pointer);
+                    //fprintf(stderr,"Execute op.arg:%d\n",next_instr->op.arg);
+                    _Py_CODEUNIT* tmp = next_instr + 6;
+                    //fprintf(stderr,"before binary_op_external, next is %d\n",tmp->op.code);
+                    //fprintf(stderr,"next to next %d\n",(tmp + 1)->op.code);
                     int result = external_handlers[oparg](external_cache_pointer, &stack_pointer);
                     if (result == 2) {
+                        //fprintf(stderr,"Deopt\n");
                         unsigned long offset = next_instr - 1 - _PyCode_CODE(_PyFrame_GetCode(frame));
                         next_instr = _PyExternal_Deoptimize(next_instr - 1, frame);
                         oparg = next_instr->op.arg;
                         DISPATCH_SAME_OPARG();
                     }
-                    next_instr += INLINE_CACHE_ENTRIES_BINARY_OP;
+                    next_instr += (1 + INLINE_CACHE_ENTRIES_BINARY_OP);
+                    //fprintf(stderr,"finish binary_op_external, next is %d\n",next_instr->op.code);
+                    //fprintf(stderr,"next to next %d\n",(next_instr + 1)->op.code);
                     DISPATCH();
             }
 
             TARGET(CALL_EXTERNAL) {
-                _PyCallCache *cache = (_PyCallCache *)next_instr;
+                _PyCallCache *cache = (_PyCallCache *)(next_instr + 1);
                 void *external_cache_pointer = POINTER_FROM_ARRAY(cache->external_cache_pointer);
                 int result = external_handlers[oparg](external_cache_pointer, &stack_pointer);
                 if (result == 2) {
@@ -820,12 +833,12 @@ resume_frame:
                     oparg = next_instr->op.arg;
                     DISPATCH_SAME_OPARG();
                 }
-                next_instr += INLINE_CACHE_ENTRIES_CALL;
+                next_instr += (1 + INLINE_CACHE_ENTRIES_CALL);
                 DISPATCH();
             }
 
             TARGET(BINARY_SUBSCR_EXTERNAL) {
-                _PyBinarySubscrCache *cache = (_PyBinarySubscrCache *)next_instr;
+                _PyBinarySubscrCache *cache = (_PyBinarySubscrCache *)(next_instr+1);
                 void *external_cache_pointer = POINTER_FROM_ARRAY(cache->external_cache_pointer);
                 int result = external_handlers[oparg](external_cache_pointer, &stack_pointer);
                 if (result == 2) {
@@ -834,7 +847,7 @@ resume_frame:
                     oparg = next_instr->op.arg;
                     DISPATCH_SAME_OPARG();
                 }
-                next_instr += INLINE_CACHE_ENTRIES_BINARY_SUBSCR;
+                next_instr += (1 + INLINE_CACHE_ENTRIES_BINARY_SUBSCR);
                 DISPATCH();
             }
 

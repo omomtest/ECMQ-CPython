@@ -115,10 +115,10 @@
                 uint16_t counter = read_u16(&this_instr[1].cache);
                 (void)counter;
                 #if ENABLE_SPECIALIZATION
-                _PyBinaryOpCache *cache = (_PyBinaryOpCache *)next_instr;
                 if (ADAPTIVE_COUNTER_TRIGGERS(counter)) {
                     next_instr = this_instr;
                     _Py_Specialize_BinaryOp(lhs, rhs, next_instr, oparg, LOCALS_ARRAY);
+                    _PyBinaryOpCache *cache = (_PyBinaryOpCache *)(next_instr + 1);
                     #include "tryspecilize.h"
                     DISPATCH_SAME_OPARG();
                 }
@@ -443,10 +443,10 @@
                 uint16_t counter = read_u16(&this_instr[1].cache);
                 (void)counter;
                 #if ENABLE_SPECIALIZATION
-                _PyBinarySubscrCache *cache = (_PyBinarySubscrCache *)next_instr;
                 if (ADAPTIVE_COUNTER_TRIGGERS(counter)) {
                     next_instr = this_instr;
                     _Py_Specialize_BinarySubscr(container, sub, next_instr);
+                    _PyBinarySubscrCache *cache = (_PyBinarySubscrCache *)(next_instr+1);
                     #include "tryspecilize.h"
                     DISPATCH_SAME_OPARG();
                 }
@@ -779,10 +779,10 @@
                 uint16_t counter = read_u16(&this_instr[1].cache);
                 (void)counter;
                 #if ENABLE_SPECIALIZATION
-                _PyCallCache *cache = (_PyCallCache *)next_instr;
                 if (ADAPTIVE_COUNTER_TRIGGERS(counter)) {
                     next_instr = this_instr;
                     _Py_Specialize_Call(callable, next_instr, oparg + (self_or_null != NULL));
+                    _PyCallCache *cache = (_PyCallCache *)(next_instr+1);
                     #include "tryspecilize.h"
                     DISPATCH_SAME_OPARG();
                 }

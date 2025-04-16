@@ -117,9 +117,7 @@
                 #if ENABLE_SPECIALIZATION
                 if (ADAPTIVE_COUNTER_TRIGGERS(counter)) {
                     next_instr = this_instr;
-                    _Py_Specialize_BinaryOp(lhs, rhs, next_instr, oparg, LOCALS_ARRAY);
-                    _PyBinaryOpCache *cache = (_PyBinaryOpCache *)(next_instr + 1);
-                    #include "tryspecilize.h"
+                    #include "specializebinaryop.h"
                     DISPATCH_SAME_OPARG();
                 }
                 STAT_INC(BINARY_OP, deferred);
@@ -445,9 +443,7 @@
                 #if ENABLE_SPECIALIZATION
                 if (ADAPTIVE_COUNTER_TRIGGERS(counter)) {
                     next_instr = this_instr;
-                    _Py_Specialize_BinarySubscr(container, sub, next_instr);
-                    _PyBinarySubscrCache *cache = (_PyBinarySubscrCache *)(next_instr+1);
-                    #include "tryspecilize.h"
+                    #include "specializebinarysubscr.h"
                     DISPATCH_SAME_OPARG();
                 }
                 STAT_INC(BINARY_SUBSCR, deferred);
@@ -781,9 +777,7 @@
                 #if ENABLE_SPECIALIZATION
                 if (ADAPTIVE_COUNTER_TRIGGERS(counter)) {
                     next_instr = this_instr;
-                    _Py_Specialize_Call(callable, next_instr, oparg + (self_or_null != NULL));
-                    _PyCallCache *cache = (_PyCallCache *)(next_instr+1);
-                    #include "tryspecilize.h"
+                    #include "specializecall.h"
                     DISPATCH_SAME_OPARG();
                 }
                 STAT_INC(CALL, deferred);

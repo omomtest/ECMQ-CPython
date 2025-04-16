@@ -421,6 +421,19 @@ do { \
 #  define SPECIALIZATION_FAIL(opcode, kind) ((void)0)
 #endif
 
+
+static void
+write_size_byte(PyCodeObject* co, int offset, int val)
+{
+    ((unsigned char *)PyBytes_AS_STRING(co->co_size_table))[offset] = val&255;
+}
+
+static unsigned char
+get_size_byte(PyCodeObject* co, int offset)
+{
+    return ((unsigned char *)PyBytes_AS_STRING(co->co_size_table))[offset];
+}
+
 // Initialize warmup counters and insert superinstructions. This cannot fail.
 void
 _PyCode_Quicken(PyCodeObject *code)
@@ -432,6 +445,14 @@ _PyCode_Quicken(PyCodeObject *code)
         opcode = _Py_GetBaseOpcode(code, i);
         assert(opcode < MIN_INSTRUMENTED_OPCODE);
         int caches = _PyOpcode_Caches[opcode];
+        if(i + 1 < Py_SIZE(code)){
+            if(caches){
+                write_size_byte(code, i+1+caches,caches);
+            }
+            else {
+                write_size_byte(code, i+1,0);
+            }
+        }
         if (caches) {
             // The initial value depends on the opcode
             switch (opcode) {
@@ -1525,7 +1546,7 @@ type_get_version(PyTypeObject *t, int opcode)
 
 void
 _Py_Specialize_BinarySubscr(
-     PyObject *container, PyObject *sub, _Py_CODEUNIT *instr)
+     PyObject *container, PyObject *sub, _Py_CODEUNIT *instr, PyObject *** stack_pointer)
 {
     assert(ENABLE_SPECIALIZATION);
     assert(_PyOpcode_Caches[BINARY_SUBSCR] ==
@@ -1608,6 +1629,9 @@ _Py_Specialize_BinarySubscr(
         ht->_spec_cache.getitem = descriptor;
         ht->_spec_cache.getitem_version = version;
         instr->op.code = BINARY_SUBSCR_GETITEM;
+        goto success;
+    }
+    if(_PyExternal_TrySpecialize(instr,stack_pointer,cache)){
         goto success;
     }
     SPECIALIZATION_FAIL(BINARY_SUBSCR,
@@ -1943,7 +1967,7 @@ specialize_c_call(PyObject *callable, _Py_CODEUNIT *instr, int nargs)
 }
 
 void
-_Py_Specialize_Call(PyObject *callable, _Py_CODEUNIT *instr, int nargs)
+_Py_Specialize_Call(PyObject *callable, _Py_CODEUNIT *instr, int nargs, PyObject ***stack_pointer)
 {
     assert(ENABLE_SPECIALIZATION);
     assert(_PyOpcode_Caches[CALL] == INLINE_CACHE_ENTRIES_CALL);
@@ -1971,6 +1995,10 @@ _Py_Specialize_Call(PyObject *callable, _Py_CODEUNIT *instr, int nargs)
             SPECIALIZATION_FAIL(CALL, SPEC_FAIL_CALL_BOUND_METHOD);
             fail = -1;
         }
+    }
+    else if(_PyExternal_TrySpecialize(instr,stack_pointer,cache)){
+        fail = 0;
+        //fprintf(stderr, "specialize_call: external specialization\n");
     }
     else {
         instr->op.code = CALL_NON_PY_GENERAL;
@@ -2060,8 +2088,7 @@ binary_op_fail_kind(int oparg, PyObject *lhs, PyObject *rhs)
 #endif   // Py_STATS
 
 void
-_Py_Specialize_BinaryOp(PyObject *lhs, PyObject *rhs, _Py_CODEUNIT *instr,
-                        int oparg, PyObject **locals)
+_Py_Specialize_BinaryOp(PyObject *lhs, PyObject *rhs, _Py_CODEUNIT *instr,int oparg, PyObject **locals, PyObject *** stack_pointer)
 {
     assert(ENABLE_SPECIALIZATION);
     assert(_PyOpcode_Caches[BINARY_OP] == INLINE_CACHE_ENTRIES_BINARY_OP);
@@ -2119,6 +2146,11 @@ _Py_Specialize_BinaryOp(PyObject *lhs, PyObject *rhs, _Py_CODEUNIT *instr,
                 goto success;
             }
             break;
+    }
+    //fprintf(stderr,"try to external specialization\n");
+    if(_PyExternal_TrySpecialize(instr,stack_pointer,cache)){
+        //fprintf(stderr,"specialize external binary pass\n");
+        goto success;
     }
     SPECIALIZATION_FAIL(BINARY_OP, binary_op_fail_kind(oparg, lhs, rhs));
     STAT_INC(BINARY_OP, failure);
@@ -2588,17 +2620,7 @@ const struct _PyCode_DEF(8) _Py_InitCleanup = {
 
 // For External
 
-static void
-write_size_byte(PyCodeObject* co, int offset, int val)
-{
-    ((unsigned char *)PyBytes_AS_STRING(co->co_size_table))[offset] = val&255;
-}
 
-static unsigned char
-get_size_byte(PyCodeObject* co, int offset)
-{
-    return ((unsigned char *)PyBytes_AS_STRING(co->co_size_table))[offset];
-}
 
 static PyExternalSpecializer *external_specializer = NULL;
 
@@ -2660,19 +2682,19 @@ _PyExternal_DropDeoptInfo(PyExternalDeoptInfo* deopt_info, _PyInterpreterFrame* 
 static void
 _PyExternal_FindStackposOriginator(_PyInterpreterFrame *frame, Py_ssize_t stack_sink_position, Py_ssize_t instruction_offset,
     Py_ssize_t *originating_offset, Py_ssize_t *simulated_stack_size) {
-    // an array of instruction offsets indexed by stack positions
-    // the array contains the instruction offset of the last calculated originator of a stack element
-    Py_ssize_t last_origin[_PyFrame_GetCode(frame)->co_stacksize];
+
+    Py_ssize_t stacksize = _PyFrame_GetCode(frame)->co_stacksize;
+
+    Py_ssize_t last_origin[stacksize];
     Py_ssize_t current_offset = instruction_offset;
     Py_ssize_t current_stack_size = *simulated_stack_size;
-        // 未找到来源
-    *originating_offset = -1;
-    *simulated_stack_size = current_stack_size; 
 
-    for (int i = 0; i < _PyFrame_GetCode(frame)->co_stacksize; i++) {
+    // 未找到来源
+    //*originating_offset = -1;
+
+    for (int i = 0; i < stacksize; i++) {
         last_origin[i] = -1;
     }
-
     while (current_offset >= 0) {
 
         assert(current_stack_size >= 0);
@@ -2684,8 +2706,8 @@ _PyExternal_FindStackposOriginator(_PyInterpreterFrame *frame, Py_ssize_t stack_
 
         // obtain the stack effect of the previous instruction
         int opcode = _Py_GetBaseOpcode(_PyFrame_GetCode(frame), current_offset);
-
         if (opcode == FOR_ITER || opcode == JUMP_FORWARD || opcode == JUMP_BACKWARD) {
+            assert(originating_offset!=NULL);
             *originating_offset = -1;
             break;
         }
@@ -2698,16 +2720,16 @@ _PyExternal_FindStackposOriginator(_PyInterpreterFrame *frame, Py_ssize_t stack_
         for (int i=0; i<pushed; i++) {
             last_origin[current_stack_size - i - 1] = current_offset;
         }
-
         // simulate the reverse stack effect
         current_stack_size = current_stack_size - pushed + popped;
-
+        assert(stack_sink_position<stacksize);
         // check if we found the origin of the stack element in question
         if (last_origin[stack_sink_position] != -1) {
             *originating_offset = last_origin[stack_sink_position];
             *simulated_stack_size = current_stack_size;
             break;
         }
+        //fprintf(stderr,"after second if\n");
     }
 }
 
@@ -2795,20 +2817,20 @@ _PyExternal_SkipArgSetup(unsigned char unused_args_bitset, _Py_CODEUNIT* instr, 
             // JUMP_FORWARD instructions can be converted into a single long jump
             first_in_chain->op.arg = consuming_instruction_offset - arg_chain_start - 1;
 
-            if (arg_chain_start > 0)
-            {
-                // If the previous instruction is a super instruction, we need to deoptimize it, otherwise the
-                // JUMP_FORWARD will never be called. We create a deopt record, however, so the super instruction is
-                // restored in case of a deopt
-                unsigned char prev_cache_size = get_size_byte(_PyFrame_GetCode(frame), arg_chain_start);
-                _Py_CODEUNIT *predecessor = _PyCode_CODE(_PyFrame_GetCode(frame)) + arg_chain_start - prev_cache_size - 1;
-                if (predecessor->op.code == LOAD_FAST_LOAD_FAST)
-                {
-                    PyExternalDeoptInfo *pred_deopt_info = _PyExternal_NewDeoptInfo(predecessor, frame);
-                    chain_start_deopt_info->child = pred_deopt_info;
-                    predecessor->op.code = LOAD_FAST;
-                }
-            }
+            // if (arg_chain_start > 0)
+            // {
+            //     // If the previous instruction is a super instruction, we need to deoptimize it, otherwise the
+            //     // JUMP_FORWARD will never be called. We create a deopt record, however, so the super instruction is
+            //     // restored in case of a deopt
+            //     unsigned char prev_cache_size = get_size_byte(_PyFrame_GetCode(frame), arg_chain_start);
+            //     _Py_CODEUNIT *predecessor = _PyCode_CODE(_PyFrame_GetCode(frame)) + arg_chain_start - prev_cache_size - 1;
+            //     if (predecessor->op.code == LOAD_FAST_LOAD_FAST)
+            //     {
+            //         PyExternalDeoptInfo *pred_deopt_info = _PyExternal_NewDeoptInfo(predecessor, frame);
+            //         chain_start_deopt_info->child = pred_deopt_info;
+            //         predecessor->op.code = LOAD_FAST;
+            //     }
+            // }
 
             parent_deopt_info->child = chain_start_deopt_info;
             consuming_instruction_offset = arg_chain_start;
@@ -2863,7 +2885,6 @@ _PyExternal_Deoptimize(const _Py_CODEUNIT *instr, _PyInterpreterFrame* frame) {
 static int PyExternal_SpecializeInstruction(_Py_CODEUNIT *instr, int slot, PyExternal_CodeHandler new_handler, void *external_cache_pointer)
 {
     PyThreadState *tstate = PyThreadState_Get();
-    _Py_CODEUNIT *tmp = instr + 6;
     //fprintf(stderr,"Before specialization, next is %d\n",tmp->op.code);
     _PyInterpreterFrame *frame = tstate->current_frame;
     PyExternal_SetCodeHandler(slot, new_handler);
@@ -2878,13 +2899,6 @@ static int PyExternal_SpecializeInstruction(_Py_CODEUNIT *instr, int slot, PyExt
             //fprintf(stderr,"Receive the external cache pointer:%p\n",external_cache_pointer);
             _PyBinaryOpCache *cache = (_PyBinaryOpCache *)(instr + 1);
             memcpy(cache->external_cache_pointer, &external_cache_pointer, sizeof(void*));
-            // 验证输出
-            // fprintf(stderr, "Original pointer: %p\n", external_cache_pointer);
-            // fprintf(stderr, "Stored as uint16_t[4]: ");
-            // for (int i = 0; i < 4; i++) {
-            //     fprintf(stderr, "0x%04x ", cache->external_cache_pointer[i]);
-            // }
-            // fprintf(stderr, "\n");
             break;
         }
     case CALL:
@@ -2928,7 +2942,7 @@ int PyExternal_IsConstant(_Py_CODEUNIT *instr, PyObject **stack_pointer, int sta
 {
     PyThreadState *tstate = PyThreadState_Get();
     _PyInterpreterFrame *frame = tstate->current_frame;
-    Py_ssize_t instruction_offset;
+    Py_ssize_t instruction_offset = -1;
     Py_ssize_t simulated_stack_size = (int) (stack_pointer - _PyFrame_Stackbase(frame));;
     Py_ssize_t consuming_instruction_offset = instr - _PyCode_CODE(_PyFrame_GetCode(frame));
     _PyExternal_FindStackposOriginator(frame, stack_position, consuming_instruction_offset,  &instruction_offset, &simulated_stack_size);
@@ -2937,7 +2951,6 @@ int PyExternal_IsConstant(_Py_CODEUNIT *instr, PyObject **stack_pointer, int sta
         return 0;
     }
     return _Py_GetBaseOpcode(_PyFrame_GetCode(frame), instruction_offset) == LOAD_CONST;
-    return 0;
 }
 
 void
@@ -2950,33 +2963,20 @@ PyExternal_SetSpecializer(PyExternalSpecializer *specializer) {
 
 int
 _PyExternal_TrySpecialize(_Py_CODEUNIT *instr, PyObject ***stack_pointer, _PyCache *cache) {
+    //assert(_PyOpcode_Deopt[instr->op.code] == instr->op.code);
     if (_PyOpcode_Deopt[instr->op.code] != instr->op.code) {
         // the instruction was already specialized
         return 0;
     }
-
+    //fprintf(stderr,"Try to specialize %s\n", _PyOpcode_OpName[instr->op.code]);
     if (external_specializer && external_specializer->TrySpecialization) {
-        // int should_rewrite = getenv("CMLQ_REWRITE") != NULL;
-        // if (!should_rewrite) {
-        //     return 0;
-        // }
-
+        //fprintf(stderr,"Specialization for %s\n", _PyOpcode_OpName[instr->op.code]);
         int result = external_specializer->TrySpecialization(instr, stack_pointer);
-        //fprintf(stderr,"Try Specialization for %d, with result %d\n",instr->op.code,result);
-        if (result) {
-            if(instr->op.code==BINARY_OP_EXTERNAL){
-                _Py_CODEUNIT* tmp = instr + 6;
-                //fprintf(stderr,"before executing binary_op_external, next is %d\n",tmp->op.code);
-                //fprintf(stderr,"next to next %d\n",(tmp + 1)->op.code);
-            }
-            cache->counter = adaptive_counter_cooldown().as_counter;
-            if(instr->op.code==BINARY_OP_EXTERNAL){
-                _Py_CODEUNIT* tmp = instr + 6;
-                //fprintf(stderr,"before exe binary_op_external, next is %d\n",tmp->op.code);
-                //fprintf(stderr,"next to next %d\n",(tmp + 1)->op.code);
-            }
-            return result;
-        }
+        return result;
+        // if (result) {
+        //     //cache->counter = adaptive_counter_cooldown().as_counter;
+        //     return result;
+        // }
     }
 
     // don't apply a counter backoff here, it was already applied by the internal specialization attempt
@@ -2986,11 +2986,6 @@ _PyExternal_TrySpecialize(_Py_CODEUNIT *instr, PyObject ***stack_pointer, _PyCac
 void
 _PyExternal_FunctionEnd(_PyInterpreterFrame* frame) {
     if (external_specializer) {
-        // int should_rewrite = getenv("CMLQ_REWRITE") != NULL;
-        // if (!should_rewrite) {
-        //     return;
-        // }
-
         if (_PyFrame_GetCode(frame)->co_deopt_info_head && external_specializer && external_specializer->FunctionEnd) {
             PyExternalDeoptInfo* current = _PyFrame_GetCode(frame)->co_deopt_info_head;
             while (current != NULL) {

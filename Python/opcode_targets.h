@@ -121,7 +121,7 @@ static void *opcode_targets[256] = {
     &&TARGET_CALL_EXTERNAL,
     &&TARGET_BINARY_OP_EXTERNAL,
     &&TARGET_BINARY_SUBSCR_EXTERNAL,
-    &&_unknown_opcode,
+    &&TARGET_CALL_KW_EXTERNAL,
     &&_unknown_opcode,
     &&_unknown_opcode,
     &&_unknown_opcode,

@@ -86,6 +86,11 @@ _cache_format = {
         "func_version": 2,
         "external_cache_pointer":4,
     },
+    "CALL_KW": {
+        "counter": 1,
+        "func_version": 2,
+        "external_cache_pointer":4,
+    },
     "STORE_SUBSCR": {
         "counter": 1,
     },

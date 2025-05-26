@@ -3809,7 +3809,22 @@ dummy_func(
             GO_TO_INSTRUCTION(CALL_KW);
         }
 
-        inst(CALL_KW, (callable, self_or_null, args[oparg], kwnames -- res)) {
+        specializing op(_SPECIALIZE_CALL_KW, (counter / 1, callable, self_or_null, args[oparg], kwnames-- callable, self_or_null, args[oparg], kwnames))
+        {
+#if ENABLE_SPECIALIZATION
+            if (ADAPTIVE_COUNTER_TRIGGERS(counter))
+            {
+                next_instr = this_instr;
+#include "specializecallkw.h"
+                    DISPATCH_SAME_OPARG();
+            }
+            STAT_INC(CALL_KW, deferred);
+            ADVANCE_ADAPTIVE_COUNTER(this_instr[1].counter);
+#endif /* ENABLE_SPECIALIZATION */
+        }
+
+        op(_CALL_KW, (callable, self_or_null, args[oparg], kwnames -- res))
+        {
             // oparg counts all of the args, but *not* self:
             int total_args = oparg;
             if (self_or_null != NULL) {
@@ -3846,8 +3861,9 @@ dummy_func(
                 if (new_frame == NULL) {
                     ERROR_NO_POP();
                 }
-                assert(next_instr - this_instr == 1);
-                frame->return_offset = 1;
+                // assert(next_instr - this_instr == 1);
+                // frame->return_offset = 1;
+                frame->return_offset = (uint16_t)(next_instr - this_instr);
                 DISPATCH_INLINED(new_frame);
             }
             /* Callable is not a normal Python function */
@@ -3879,8 +3895,9 @@ dummy_func(
                 Py_DECREF(args[i]);
             }
             ERROR_IF(res == NULL, error);
-            CHECK_EVAL_BREAKER();
         }
+
+        macro(CALL_KW) = _SPECIALIZE_CALL_KW + unused / 2 + unused / 4 + _CALL_KW + _CHECK_PERIODIC;
 
         inst(INSTRUMENTED_CALL_FUNCTION_EX, ( -- )) {
             GO_TO_INSTRUCTION(CALL_FUNCTION_EX);

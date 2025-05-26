@@ -826,6 +826,21 @@ resume_frame:
                 DISPATCH();
             }
 
+            TARGET(CALL_KW_EXTERNAL)
+            {
+                _PyCallKWCache *cache = (_PyCallKWCache *)(next_instr + 1);
+                void *external_cache_pointer = POINTER_FROM_ARRAY(cache->external_cache_pointer);
+                int result = external_handlers[oparg](external_cache_pointer, &stack_pointer);
+                if (result == 2)
+                {
+                    unsigned long offset = next_instr - _PyCode_CODE(_PyFrame_GetCode(frame));
+                    next_instr = _PyExternal_Deoptimize(next_instr, frame);
+                    oparg = next_instr->op.arg;
+                    DISPATCH_SAME_OPARG();
+                }
+                next_instr += (1 + INLINE_CACHE_ENTRIES_CALL_KW);
+                DISPATCH();
+            }
             TARGET(BINARY_SUBSCR_EXTERNAL) {
                 _PyBinarySubscrCache *cache = (_PyBinarySubscrCache *)(next_instr+1);
                 void *external_cache_pointer = POINTER_FROM_ARRAY(cache->external_cache_pointer);

@@ -152,6 +152,15 @@ typedef struct {
 
 #define INLINE_CACHE_ENTRIES_CALL CACHE_ENTRIES(_PyCallCache)
 
+typedef struct
+{
+    _Py_BackoffCounter counter;
+    uint16_t func_version[2];
+    uint16_t external_cache_pointer[4];
+} _PyCallKWCache;
+
+#define INLINE_CACHE_ENTRIES_CALL_KW CACHE_ENTRIES(_PyCallKWCache)
+
 typedef struct {
     _Py_BackoffCounter counter;
 } _PyStoreSubscrCache;
@@ -330,6 +339,8 @@ extern void _Py_Specialize_BinarySubscr(PyObject *sub, PyObject *container,
 extern void _Py_Specialize_StoreSubscr(PyObject *container, PyObject *sub,
                                        _Py_CODEUNIT *instr);
 extern void _Py_Specialize_Call(PyObject *callable, _Py_CODEUNIT *instr,
+                                int nargs, PyObject ***stack_pointer);
+extern void _Py_Specialize_CallKW(PyObject *callable, _Py_CODEUNIT *instr,
                                 int nargs, PyObject ***stack_pointer);
 extern void _Py_Specialize_BinaryOp(PyObject *lhs, PyObject *rhs, _Py_CODEUNIT *instr,
                                     int oparg, PyObject **locals,PyObject ***stack_pointer);

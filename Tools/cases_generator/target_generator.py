@@ -31,6 +31,7 @@ def write_opcode_targets(analysis: Analysis, out: CWriter) -> None:
         119: "&&TARGET_CALL_EXTERNAL,\n",
         120: "&&TARGET_BINARY_OP_EXTERNAL,\n",
         121: "&&TARGET_BINARY_SUBSCR_EXTERNAL,\n",
+        122: "&&TARGET_CALL_KW_EXTERNAL,\n",
     }
     for index, replacement in replacement_targets.items():
         assert targets[index] == "&&_unknown_opcode,\n"
